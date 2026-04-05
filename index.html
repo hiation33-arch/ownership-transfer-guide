@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>소유권이전 셀프가이드</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600&display=swap');
+:root {
+  --ink:#1a1a2e;--ink2:#2d2d4a;--muted:#6b6b8a;--muted2:#9898b0;
+  --line:#e0e0ed;--line2:#f0f0f8;--bg:#f7f7fc;--white:#ffffff;
+  --accent:#3b5bdb;--accent2:#4c6ef5;--accent-light:#e8ecff;
+  --success:#2f9e44;--success-light:#ebfbee;
+  --warn:#e67700;--warn-light:#fff3cd;
+  --danger:#c92a2a;--danger-light:#fff5f5;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;font-size:15px;line-height:1.7}
+.header{background:var(--ink);color:#fff;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
+.header-logo{font-family:'Noto Serif KR',serif;font-weight:600;font-size:16px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.header-logo .dot{width:8px;height:8px;background:var(--accent2);border-radius:50%;display:inline-block}
+.header-sub{font-size:12px;color:rgba(255,255,255,.45);font-weight:300}
+.progress-wrap{background:var(--white);border-bottom:1px solid var(--line);padding:0 24px;overflow-x:auto;scrollbar-width:none}
+.progress-wrap::-webkit-scrollbar{display:none}
+.progress-track{display:flex;align-items:stretch;min-width:max-content;height:52px}
+.prog-step{display:flex;align-items:center;gap:8px;padding:0 18px;cursor:pointer;border-bottom:2px solid transparent;transition:all .18s;white-space:nowrap;font-size:13px;color:var(--muted2);font-weight:400}
+.prog-step:hover{color:var(--ink)}
+.prog-step.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:500}
+.prog-step.done{color:var(--success)}
+.prog-step.done .prog-num{background:var(--success);color:#fff}
+.prog-num{width:20px;height:20px;border-radius:50%;background:var(--line2);color:var(--muted);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.prog-step.active .prog-num{background:var(--accent);color:#fff}
+.main{max-width:760px;margin:0 auto;padding:32px 20px 80px}
+.panel{display:none}
+.panel.active{display:block}
+.card{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:28px;margin-bottom:20px}
+.card-title{font-family:'Noto Serif KR',serif;font-size:18px;font-weight:600;color:var(--ink);margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.card-desc{font-size:13px;color:var(--muted);margin-bottom:22px;line-height:1.6}
+.hero{background:linear-gradient(135deg,var(--ink) 0%,var(--ink2) 100%);border-radius:16px;padding:40px 36px;color:#fff;margin-bottom:24px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:rgba(75,110,220,.18)}
+.hero h1{font-family:'Noto Serif KR',serif;font-size:26px;font-weight:600;line-height:1.4;margin-bottom:12px}
+.hero p{font-size:14px;color:rgba(255,255,255,.72);line-height:1.7;max-width:480px}
+.hero-badge{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:4px 14px;font-size:12px;color:rgba(255,255,255,.8);margin-bottom:16px}
+.step-banner{background:var(--accent-light);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:14px 18px;margin-bottom:24px;font-size:13px;color:var(--ink2);line-height:1.6}
+.step-banner strong{color:var(--accent)}
+.price-input-wrap{position:relative;margin-bottom:8px}
+.price-input-wrap input{width:100%;height:52px;border:1.5px solid var(--line);border-radius:8px;padding:0 60px 0 16px;font-size:20px;font-family:'Noto Sans KR',sans-serif;font-weight:500;color:var(--ink);background:var(--white);transition:border-color .15s;outline:none}
+.price-input-wrap input:focus{border-color:var(--accent)}
+.price-unit{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--muted);pointer-events:none}
+.price-hint{font-size:12px;color:var(--muted2);margin-top:6px}
+.price-preview{font-size:13px;color:var(--accent);font-weight:500;margin-top:4px;min-height:20px}
+.tax-table{width:100%;border-collapse:collapse;margin-top:8px}
+.tax-table th{text-align:left;font-size:12px;font-weight:500;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line);background:var(--line2)}
+.tax-table td{padding:11px 10px;font-size:14px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tax-table tr:last-child td{border-bottom:none}
+.tax-name{color:var(--ink2);font-weight:400}
+.tax-basis{font-size:12px;color:var(--muted)}
+.tax-amount{text-align:right;font-weight:600;color:var(--ink);font-size:15px;white-space:nowrap}
+.tax-amount.highlight{color:var(--accent);font-size:16px}
+.tax-total-row td{background:var(--accent-light);font-weight:700;border-top:1.5px solid var(--accent)}
+.tax-total-row .tax-amount{color:var(--accent);font-size:17px}
+.tax-zero{color:var(--success);font-weight:500}
+
+/* ── 신규 추가: 감면 배지 ── */
+.discount-badge{display:inline-block;background:#e8f5e9;color:#2e7d32;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;border:1px solid #a5d6a7;margin-left:6px}
+.discount-section{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:8px;padding:14px 16px;margin-top:14px;font-size:13px;color:#1b5e20;line-height:1.7}
+.discount-section strong{font-weight:700}
+.discount-section .ds-title{font-weight:700;font-size:14px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.discount-row{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.discount-item{background:#fff;border:1px solid #c8e6c9;border-radius:6px;padding:10px 14px}
+.discount-item .di-title{font-weight:600;font-size:13px;color:#2e7d32;margin-bottom:3px}
+.discount-item .di-desc{font-size:12px;color:#555;line-height:1.6}
+
+.checklist{display:flex;flex-direction:column;gap:8px}
+.check-item{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:8px;cursor:pointer;transition:background .12s,border-color .12s;background:var(--white)}
+.check-item:hover{background:var(--line2)}
+.check-item.checked{background:var(--success-light);border-color:#b2f2bb}
+.check-box{width:20px;height:20px;border:1.5px solid var(--line);border-radius:4px;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .12s;background:var(--white)}
+.check-item.checked .check-box{background:var(--success);border-color:var(--success);color:#fff}
+.check-text{flex:1}
+.check-label{font-size:14px;font-weight:500;color:var(--ink)}
+.check-sub{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.5}
+.check-item.checked .check-label{color:var(--success);text-decoration:line-through;opacity:.7}
+.check-tag{font-size:11px;padding:2px 8px;border-radius:10px;flex-shrink:0;font-weight:500;margin-top:3px}
+.tag-buyer{background:var(--accent-light);color:var(--accent)}
+.tag-seller{background:#fff0e0;color:#c05e00}
+.tag-both{background:var(--line2);color:var(--muted)}
+.tag-required{background:#fff0f0;color:#c92a2a}
+.tag-new{background:#e0f2f1;color:#00695c}
+.section-divider{display:flex;align-items:center;gap:10px;margin:22px 0 14px}
+.section-divider span{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+.section-divider::before,.section-divider::after{content:'';flex:1;height:1px;background:var(--line)}
+.info-box{background:var(--accent-light);border-radius:8px;padding:14px 16px;font-size:13px;color:var(--ink2);line-height:1.7;margin-bottom:14px}
+.info-box.warn{background:var(--warn-light);border-left:3px solid var(--warn);border-radius:0 8px 8px 0}
+.info-box.danger{background:var(--danger-light);border-left:3px solid var(--danger);border-radius:0 8px 8px 0}
+.info-box.success{background:var(--success-light);border-left:3px solid var(--success);border-radius:0 8px 8px 0}
+.info-box strong{font-weight:700}
+.doc-preview{background:var(--white);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.doc-preview-header{background:var(--line2);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.doc-preview-title{font-size:13px;font-weight:600;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.btn-print{background:var(--accent);color:#fff;border:none;border-radius:6px;padding:6px 16px;font-size:13px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;font-weight:500;transition:background .12s;display:flex;align-items:center;gap:6px}
+.btn-print:hover{background:#2f4dbf}
+.official-doc{padding:24px 28px;font-family:'Noto Sans KR',sans-serif;font-size:13px;line-height:1.8;color:#111}
+.official-doc .doc-title{text-align:center;font-size:19px;font-weight:700;margin-bottom:4px;letter-spacing:.05em}
+.official-doc .doc-subtitle{text-align:center;font-size:12px;color:#555;margin-bottom:20px}
+.doc-table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:12.5px}
+.doc-table th{background:#f0f0f0;border:1px solid #aaa;padding:7px 10px;font-weight:600;text-align:left;width:130px;vertical-align:top}
+.doc-table td{border:1px solid #aaa;padding:7px 10px;vertical-align:top}
+.doc-section-title{font-weight:700;font-size:12.5px;background:#e8e8e8;padding:5px 10px;border:1px solid #aaa;border-bottom:none}
+.doc-sign-row{display:flex;justify-content:flex-end;gap:40px;margin-top:20px;font-size:12.5px}
+.doc-sign-box{text-align:right;line-height:2.2}
+.sign-line{display:inline-block;width:130px;border-bottom:1px solid #333;margin-left:8px;vertical-align:bottom}
+.field-group{margin-bottom:18px}
+.field-label{font-size:13px;font-weight:500;color:var(--ink2);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.field-req{color:var(--danger);font-size:11px}
+.field-input{width:100%;height:42px;border:1.5px solid var(--line);border-radius:6px;padding:0 14px;font-size:14px;font-family:'Noto Sans KR',sans-serif;color:var(--ink);background:var(--white);outline:none;transition:border-color .15s}
+.field-input:focus{border-color:var(--accent)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.field-row{grid-template-columns:1fr}}
+.nav-buttons{display:flex;justify-content:space-between;align-items:center;margin-top:28px;gap:12px}
+.btn{padding:12px 28px;border-radius:8px;font-size:14px;font-family:'Noto Sans KR',sans-serif;font-weight:500;cursor:pointer;border:none;transition:all .15s;display:flex;align-items:center;gap:8px}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#2f4dbf;transform:translateY(-1px)}
+.btn-secondary{background:var(--white);color:var(--ink2);border:1px solid var(--line)}
+.btn-secondary:hover{background:var(--line2)}
+.summary-sticky{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:20px;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center}
+.sum-item{display:flex;flex-direction:column}
+.sum-label{font-size:11px;color:var(--muted2);font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+.sum-value{font-size:16px;font-weight:700;color:var(--ink);margin-top:2px}
+.sum-value.accent{color:var(--accent)}
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl-item{display:flex;gap:16px;padding-bottom:24px;position:relative}
+.tl-item:last-child{padding-bottom:0}
+.tl-left{display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:32px}
+.tl-dot{width:32px;height:32px;border-radius:50%;background:var(--line2);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--muted);flex-shrink:0;z-index:1}
+.tl-dot.done{background:var(--success);border-color:var(--success);color:#fff}
+.tl-dot.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.tl-line{flex:1;width:2px;background:var(--line);margin:4px 0}
+.tl-content{flex:1;padding-top:4px}
+.tl-title{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.tl-desc{font-size:13px;color:var(--muted);line-height:1.6}
+.tl-deadline{display:inline-block;margin-top:6px;background:var(--warn-light);color:var(--warn);font-size:11px;font-weight:600;padding:2px 10px;border-radius:10px;border:1px solid #ffc940}
+.done-screen{text-align:center;padding:40px 20px}
+.done-icon{width:80px;height:80px;background:var(--success-light);border-radius:50%;display:flex;align-items:center;justify-content:font-size:36px;margin:0 auto 20px;align-items:center;justify-content:center;font-size:36px}
+.done-screen h2{font-family:'Noto Serif KR',serif;font-size:24px;font-weight:600;color:var(--ink);margin-bottom:10px}
+.done-screen p{font-size:14px;color:var(--muted);line-height:1.8;max-width:420px;margin:0 auto}
+/* 개정 안내 뱃지 */
+.law-update-badge{display:inline-block;background:#fff8e1;color:#e65100;font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;border:1px solid #ffcc02;margin-left:6px;vertical-align:middle}
+@media print{
+  body *{visibility:hidden}
+  .print-area,.print-area *{visibility:visible}
+  .print-area{position:fixed;left:0;top:0;width:100%;background:white;padding:15mm 20mm}
+  .btn-print,.header,.progress-wrap,.nav-buttons{display:none!important}
+}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-logo"><span class="dot"></span>소유권이전 셀프가이드</div>
+  <div class="header-sub">법무사 없이 직접 하는 아파트 매매 완결</div>
+</header>
+<nav class="progress-wrap">
+  <div class="progress-track">
+    <div class="prog-step active" onclick="goStep(0)" id="ps0"><span class="prog-num">1</span> 시작하기</div>
+    <div class="prog-step" onclick="goStep(1)" id="ps1"><span class="prog-num">2</span> 세금 계산</div>
+    <div class="prog-step" onclick="goStep(2)" id="ps2"><span class="prog-num">3</span> 계약 전 준비</div>
+    <div class="prog-step" onclick="goStep(3)" id="ps3"><span class="prog-num">4</span> 계약 체결</div>
+    <div class="prog-step" onclick="goStep(4)" id="ps4"><span class="prog-num">5</span> 잔금·신고</div>
+    <div class="prog-step" onclick="goStep(5)" id="ps5"><span class="prog-num">6</span> 등기 신청서</div>
+    <div class="prog-step" onclick="goStep(6)" id="ps6"><span class="prog-num">7</span> 등기 제출</div>
+    <div class="prog-step" onclick="goStep(7)" id="ps7"><span class="prog-num">8</span> 완료</div>
+  </div>
+</nav>
+<main class="main">
+
+<!-- STEP 0 -->
+<div class="panel active" id="step0">
+  <div class="hero">
+    <div class="hero-badge">🏠 아파트 매매 셀프 완결 가이드</div>
+    <h1>법무사 없이<br>소유권이전, 직접 해봅시다</h1>
+    <p>매매금액 입력부터 등기권리증 수령까지 — 단계별로 따라가면 누구나 혼자 완결할 수 있습니다. 취득세·등록세 자동 계산, 신청서류 자동 작성, 체크리스트까지 모두 제공합니다.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">📝 기본 정보 입력</div>
+    <div class="card-desc">아파트 매매가액과 당사자 정보를 입력하면 이후 모든 단계에서 자동으로 활용됩니다.</div>
+    <div class="field-group">
+      <div class="field-label">매매 가액 <span class="field-req">필수</span></div>
+      <div class="price-input-wrap">
+        <input type="text" id="priceInput" placeholder="예: 850,000,000" oninput="onPriceInput(this)" inputmode="numeric">
+        <span class="price-unit">원</span>
+      </div>
+      <div class="price-hint">숫자만 입력하세요 (쉼표 자동 적용)</div>
+      <div class="price-preview" id="pricePreview"></div>
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <div class="field-label">매수인 성명 <span class="field-req">필수</span></div>
+        <input type="text" class="field-input" id="buyerName" placeholder="홍길동">
+      </div>
+      <div class="field-group">
+        <div class="field-label">매수인 주민등록번호</div>
+        <input type="text" class="field-input" id="buyerRRN" placeholder="000000-0000000">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <div class="field-label">매도인 성명 <span class="field-req">필수</span></div>
+        <input type="text" class="field-input" id="sellerName" placeholder="김철수">
+      </div>
+      <div class="field-group">
+        <div class="field-label">매도인 주민등록번호</div>
+        <input type="text" class="field-input" id="sellerRRN" placeholder="000000-0000000">
+      </div>
+    </div>
+    <div class="field-group">
+      <div class="field-label">부동산 소재지 (아파트 주소)</div>
+      <input type="text" class="field-input" id="aptAddress" placeholder="서울특별시 강남구 테헤란로 123, OO아파트 101동 1001호">
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <div class="field-label">전용면적 (㎡)</div>
+        <input type="text" class="field-input" id="aptArea" placeholder="84.99">
+      </div>
+      <div class="field-group">
+        <div class="field-label">계약 예정일</div>
+        <input type="date" class="field-input" id="contractDate">
+      </div>
+    </div>
+    <!-- ── 신규 추가: 감면 해당 여부 선택 ── -->
+    <div class="field-group" style="margin-top:8px">
+      <div class="field-label">취득세 감면 해당 여부 (해당 항목 체크) <span class="law-update-badge">2026 최신</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;color:var(--ink2)">
+          <input type="checkbox" id="chkFirstHome" style="width:16px;height:16px;accent-color:var(--accent)">
+          <span><strong>생애최초 주택 구입</strong> — 본인·배우자 모두 주택 소유 이력 없음 (12억 이하, 최대 200만원 공제 / 지방세특례제한법 제36조의3, ~2028년)</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;color:var(--ink2)">
+          <input type="checkbox" id="chkBirth" style="width:16px;height:16px;accent-color:var(--accent)">
+          <span><strong>출산·양육 목적 취득</strong> — 자녀 출산 후 5년 이내, 12억 이하 1가구 1주택 (최대 500만원 공제 / 지방세특례제한법 제36조의5, ~2028년)</span>
+        </label>
+      </div>
+    </div>
+  </div>
+  <div class="nav-buttons">
+    <div></div>
+    <button class="btn btn-primary" onclick="startGuide()">세금 계산하기 →</button>
+  </div>
+</div>
+
+<!-- STEP 1 -->
+<div class="panel" id="step1">
+  <div class="step-banner"><strong>📊 세금 자동 계산</strong> — 입력하신 매매가액을 기준으로 매수인·매도인이 각각 준비해야 할 세금을 계산합니다.</div>
+  <div class="summary-sticky">
+    <div class="sum-item"><span class="sum-label">매매가액</span><span class="sum-value" id="sumPrice">—</span></div>
+    <div class="sum-item"><span class="sum-label">매수인 총 납부세금</span><span class="sum-value accent" id="sumBuyerTax">—</span></div>
+    <div class="sum-item"><span class="sum-label">등록면허세 (등기소)</span><span class="sum-value" id="sumRegTax">—</span></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🧾 매수인 납부 세금 상세</div>
+    <div class="card-desc">잔금 지급일로부터 <strong>60일 이내</strong> 시·군·구청 세무과에서 고지서 발급 후 은행 납부. 취득세 납부 영수증은 등기 신청 시 필수 제출.</div>
+    <table class="tax-table">
+      <thead><tr><th>세목</th><th>산정 기준</th><th style="text-align:right">금액</th></tr></thead>
+      <tbody id="buyerTaxBody"></tbody>
+    </table>
+
+    <!-- ── 신규 추가: 취득세 감면 안내 박스 ── -->
+    <div class="discount-section" id="discountBox" style="display:none">
+      <div class="ds-title">🎁 취득세 감면 적용 가능 항목 <span class="law-update-badge">2026 최신법령</span></div>
+      <div class="discount-row" id="discountRows"></div>
+      <div style="font-size:12px;color:#555;margin-top:10px;line-height:1.6">※ 감면 신청은 취득세 신고 시 <strong>지방세 감면 신청서</strong>(지방세특례제한법 시행규칙 별지 제1호서식)를 함께 제출해야 합니다.<br>※ 감면 후 취득일로부터 3년 이내 매각·증여·임대 시 감면세액 추징.</div>
+    </div>
+
+    <!-- ── 신규 추가: 서민주택 감면 안내 ── -->
+    <div class="info-box success" style="margin-top:14px">
+      <strong>📌 서민주택 취득세 면제 (지방세특례제한법 제33조②, ~<span id="lowIncomeHousingExpiry">2027.12.31</span>)</strong><br>
+      상시거주 목적으로 서민주택(시행령으로 정하는 규모 이하)을 취득하여 1가구 1주택이 되는 경우 취득세 면제 가능. 취득일로부터 3개월 내 전입신고 및 2년 이상 상시거주 조건 충족 필요.
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">📋 매도인 세금 안내</div>
+    <div class="card-desc">양도소득세는 보유 기간·거주 여부 등에 따라 달라집니다.</div>
+    <div class="info-box"><strong>1세대 1주택 비과세 요건</strong><br>① 보유 기간 2년 이상 ② 거주 기간 2년 이상(조정대상지역) ③ 양도가액 <span id="cgtExemptCeiling">12억</span>원 이하 → 양도소득세 없음</div>
+    <table class="tax-table">
+      <thead><tr><th>보유 기간</th><th>세율 (주택)</th><th style="text-align:right">비고</th></tr></thead>
+      <tbody>
+        <tr><td class="tax-name">1년 미만</td><td><span style="color:var(--danger);font-weight:600">70%</span></td><td class="tax-amount" style="font-size:12px">단기 중과</td></tr>
+        <tr><td class="tax-name">1~2년 미만</td><td><span style="color:var(--danger);font-weight:600">60%</span></td><td class="tax-amount" style="font-size:12px">중과</td></tr>
+        <tr><td class="tax-name">2년 이상 일반</td><td>6%~45% 누진</td><td class="tax-amount" style="font-size:12px">장기보유특별공제</td></tr>
+        <tr><td class="tax-name">1세대1주택 비과세</td><td class="tax-zero">0% 비과세</td><td class="tax-amount" style="font-size:12px">요건 충족 시</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box warn" style="margin-top:14px"><strong>⏰ 예정신고 기한</strong> : 양도일이 속하는 달의 말일부터 <strong>2개월 이내</strong> 관할 세무서 신고·납부 (미신고 시 가산세 20%)</div>
+  </div>
+  <div class="nav-buttons">
+    <button class="btn btn-secondary" onclick="goStep(0)">← 이전</button>
+    <button class="btn btn-primary" onclick="goStep(2)">계약 전 준비 →</button>
+  </div>
+</div>
+
+<!-- STEP 2 -->
+<div class="panel" id="step2">
+  <div class="step-banner"><strong>📂 계약 전 확인 서류</strong> — 계약서 작성 전 반드시 확인해야 할 서류입니다. 항목을 클릭해 완료 체크하세요.</div>
+  <div class="card">
+    <div class="card-title">🔍 권리 확인 서류 체크리스트</div>
+    <div class="section-divider"><span>매수인 확인 사항</span></div>
+    <div class="checklist">
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">등기사항전부증명서 (등기부등본) 발급</div><div class="check-sub">인터넷등기소(iros.go.kr) 또는 등기소 방문 · 1,000원 · 소유자·저당권·전세권 확인</div></div><span class="check-tag tag-buyer">매수인</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">건축물대장 확인</div><div class="check-sub">정부24(gov.kr) 무료 발급 · 용도·면적·위반건축물 여부 확인</div></div><span class="check-tag tag-buyer">매수인</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">토지이용계획확인서 확인</div><div class="check-sub">국토이용정보체계(luris.molit.go.kr) · 용도지역·개발제한구역 등 확인</div></div><span class="check-tag tag-buyer">매수인</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">실거래가 시세 조회</div><div class="check-sub">국토부 실거래가 공개시스템(rt.molit.go.kr) · 동일 단지 최근 거래 확인</div></div><span class="check-tag tag-buyer">매수인</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">매도인 신분증 · 등기부 소유자 일치 사전 확인</div><div class="check-sub">등기부상 소유자 성명과 매도인 신분증 반드시 일치해야 함</div></div><span class="check-tag tag-buyer">매수인</span></div>
+    </div>
+    <div class="section-divider"><span>매도인 준비 사항</span></div>
+    <div class="checklist">
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">등기권리증 (등기필증) 확인 및 보관</div><div class="check-sub">분실 시 공증인 확인서면 또는 등기관 면전 확인 절차 필요</div></div><span class="check-tag tag-seller">매도인</span></div>
+      <!-- ── 수정: 인감증명서 항목에 대체 수단 추가 ── -->
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">인감증명서 또는 본인서명사실확인서 발급 <span class="law-update-badge">개정</span></div><div class="check-sub">① 인감증명서: 주민센터에서 "부동산 소유권이전등기 신청용"으로 지정 발급 · 3개월 이내<br>② 대체 가능: 신청서에 직접 서명 후 <strong>본인서명사실확인서</strong> 또는 <strong>전자본인서명확인서 발급증</strong> 제출 가능 (부동산등기규칙 제60조의2, 2024.11.29~)</div></div><span class="check-tag tag-seller">매도인</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">주민등록초본 발급 (주소변동이력 포함)</div><div class="check-sub">정부24 또는 주민센터 · 발행 3개월 이내</div></div><span class="check-tag tag-seller">매도인</span></div>
+    </div>
+  </div>
+  <div class="nav-buttons">
+    <button class="btn btn-secondary" onclick="goStep(1)">← 이전</button>
+    <button class="btn btn-primary" onclick="goStep(3)">계약 체결 →</button>
+  </div>
+</div>
+
+<!-- STEP 3 -->
+<div class="panel" id="step3">
+  <div class="step-banner"><strong>✍️ 계약 당일 체크리스트</strong> — 계약서 작성 전 확인사항부터 서명 날인까지 순서대로 체크하세요.</div>
+  <div class="card">
+    <div class="card-title">계약서 작성 체크리스트</div>
+    <div class="checklist">
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">계약 당일 등기부등본 재발급 확인</div><div class="check-sub">계약 직전 다시 발급해 소유자 변동·추가 담보 설정 없는지 최종 확인</div></div><span class="check-tag tag-both">공통</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">매도인 신분증 원본 확인</div><div class="check-sub">주민등록증 또는 운전면허증 · 등기부 소유자 성명·주소와 일치 여부 확인</div></div><span class="check-tag tag-buyer">매수인</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">매매계약서 기재사항 점검</div><div class="check-sub">부동산 표시 · 매매대금 · 계약금·중도금·잔금 일자 · 소유권이전 조건 · 특약사항</div></div><span class="check-tag tag-both">공통</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">계약금 지급 및 영수증 수령 (매매가 10%)</div><div class="check-sub">계좌이체 시 이체확인증 즉시 저장 · 영수증 원본 보관</div></div><span class="check-tag tag-buyer">매수인</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">인지세 납부 (해당 시)</div><div class="check-sub">1억 초과 주택 해당 · 전자수입인지(e-stamp.or.kr) 구매 후 계약서에 첨부<br><span id="stampHint" style="color:var(--accent)"></span></div></div><span class="check-tag tag-both">공통</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">계약서 원본 쌍방 각 1부 보관 (간인 필수)</div><div class="check-sub">2장 이상인 경우 모든 장에 간인 · 각 당사자가 원본 1부씩 보관</div></div><span class="check-tag tag-both">공통</span></div>
+    </div>
+    <div class="info-box warn" style="margin-top:18px"><strong>💡 계약 해제 규정</strong> — 매수인 해제 시 계약금 몰수 · 매도인 해제 시 계약금 2배 반환 · 상대방 이행 착수 전까지만 가능</div>
+  </div>
+  <div class="nav-buttons">
+    <button class="btn btn-secondary" onclick="goStep(2)">← 이전</button>
+    <button class="btn btn-primary" onclick="goStep(4)">잔금·거래신고 →</button>
+  </div>
+</div>
+
+<!-- STEP 4 -->
+<div class="panel" id="step4">
+  <div class="step-banner"><strong>💰 잔금일 및 이후 처리</strong> — 잔금 지급일을 기준으로 법정 기한이 시작됩니다. 아래 타임라인을 따라 진행하세요.</div>
+  <div class="card">
+    <div class="card-title">잔금일 체크리스트</div>
+    <div class="checklist">
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">잔금 전액 지급</div><div class="check-sub">매도인 계좌 이체 또는 현금 · 이체확인증 즉시 저장</div></div><span class="check-tag tag-buyer">매수인</span></div>
+      <!-- ── 수정: 인감증명서 수령 항목에 대체 수단 안내 추가 ── -->
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">등기서류 일체 수령 <span class="law-update-badge">개정</span></div><div class="check-sub">인감증명서(또는 본인서명사실확인서) · 주민등록초본 · 등기권리증 · 위임장(해당 시)<br>※ 2024.11.29부터 인감증명서 대신 서명 + 본인서명사실확인서로 대체 가능 (부동산등기규칙 제60조의2)</div></div><span class="check-tag tag-buyer">매수인</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">관리비 예치금 · 장기수선충당금 정산</div><div class="check-sub">관리사무소에서 미납 관리비 정산 · 예치금 반환 및 장기수선충당금 청구</div></div><span class="check-tag tag-both">공통</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">전기·가스·수도 요금 정산 및 명의변경</div><div class="check-sub">잔금일 기준 검침 후 정산 · 각 기관에 명의변경 신청</div></div><span class="check-tag tag-both">공통</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">⏰ 잔금 후 법정 처리 타임라인</div>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-left"><div class="tl-dot active">D</div><div class="tl-line"></div></div><div class="tl-content"><div class="tl-title">잔금일</div><div class="tl-desc">잔금 지급 + 열쇠·서류 수령 · 이 날부터 <span id="tlAcqDays">60</span>일 카운트 시작</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-dot" id="tlDot30"><span id="tlDotTR">30</span></div><div class="tl-line"></div></div><div class="tl-content"><div class="tl-title">부동산거래 신고</div><div class="tl-desc">계약 체결일로부터 <span id="tlTRDays">30</span>일 이내 · 부동산거래관리시스템(rtms.molit.go.kr) 온라인 신고 가능</div><span class="tl-deadline">📅 계약일 +<span id="tlTRDeadline">30</span>일 이내</span></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-dot" id="tlDot60"><span id="tlDotAcq">60</span></div><div class="tl-line"></div></div><div class="tl-content"><div class="tl-title">취득세 납부 + 소유권이전등기 신청</div><div class="tl-desc">잔금일로부터 <span id="tlAcqTaxDays">60</span>일 이내 · 취득세 먼저 납부 후 등기 신청 · 기한 초과 시 과태료</div><span class="tl-deadline">⚠️ 잔금일 +<span id="tlAcqDeadline">60</span>일 이내 (필수)</span></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-dot" id="tlDot14"><span id="tlDotMI">14</span></div><div class="tl-line"></div></div><div class="tl-content"><div class="tl-title">전입신고</div><div class="tl-desc">이사 후 <span id="tlMIDays">14</span>일 이내 · 주민센터 방문 또는 정부24(gov.kr) 온라인 신고</div><span class="tl-deadline">📅 이사 후 <span id="tlMIDeadline">14</span>일 이내</span></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-dot">2M</div></div><div class="tl-content"><div class="tl-title">매도인 양도소득세 예정신고</div><div class="tl-desc">양도일이 속한 달의 말일로부터 2개월 이내 · 홈택스(hometax.go.kr) 또는 관할 세무서</div><span class="tl-deadline">📅 양도일 속 달 말일 +2개월</span></div></div>
+    </div>
+    <div class="section-divider" style="margin-top:24px"><span>거래신고 · 취득세 체크</span></div>
+    <div class="checklist">
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">부동산거래 신고 완료 후 신고필증 출력 보관</div><div class="check-sub">rtms.molit.go.kr → 신고필증 출력 필수 (등기 신청 시 첨부)</div></div><span class="check-tag tag-both">공통</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">취득세 고지서 발급 및 납부</div><div class="check-sub">시·군·구청 세무과 방문 → 고지서 발급 → 은행 또는 위택스(wetax.go.kr) 납부<br>※ 감면 해당자: 지방세 감면 신청서(지특법 시행규칙 별지 제1호서식) 함께 제출</div></div><span class="check-tag tag-buyer">매수인</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">취득세 납부 영수증 2부 출력 보관</div><div class="check-sub">등기 신청 시 원본 1부 제출용 · 1부 본인 보관용</div></div><span class="check-tag tag-buyer">매수인</span></div>
+    </div>
+  </div>
+  <div class="nav-buttons">
+    <button class="btn btn-secondary" onclick="goStep(3)">← 이전</button>
+    <button class="btn btn-primary" onclick="goStep(5)">등기 신청서 작성 →</button>
+  </div>
+</div>
+
+<!-- STEP 5 -->
+<div class="panel" id="step5">
+  <div class="step-banner"><strong>🖨️ 소유권이전등기 신청서 자동 작성</strong> — 앞서 입력한 정보로 신청서가 자동 작성됩니다. 추가 정보를 입력 후 생성하세요.</div>
+  <div class="card">
+    <div class="card-title">추가 정보 입력</div>
+    <div class="card-desc">등기 신청서 작성에 필요한 정보입니다.</div>
+    <div class="field-row">
+      <div class="field-group"><div class="field-label">잔금 지급일</div><input type="date" class="field-input" id="balanceDate"></div>
+      <div class="field-group"><div class="field-label">관할 등기소</div><input type="text" class="field-input" id="registryOffice" placeholder="서울중앙지방법원 등기국"></div>
+    </div>
+    <div class="field-row">
+      <div class="field-group"><div class="field-label">매수인 현재 주소</div><input type="text" class="field-input" id="buyerAddress" placeholder="서울특별시 ○○구 ○○로 1"></div>
+      <div class="field-group"><div class="field-label">부동산 고유번호 (등기부등본 확인)</div><input type="text" class="field-input" id="aptUID" placeholder="1101-2024-001234"></div>
+    </div>
+    <div class="field-row">
+      <div class="field-group"><div class="field-label">건물 구조</div><input type="text" class="field-input" id="aptStructure" placeholder="철근콘크리트조 평슬래브지붕"></div>
+      <div class="field-group"><div class="field-label">취득세 납부일</div><input type="date" class="field-input" id="taxPaidDate"></div>
+    </div>
+    <button class="btn btn-primary" style="margin-top:8px" onclick="generateDoc()">📄 신청서 생성하기</button>
+  </div>
+
+  <div class="doc-preview" id="docPreviewWrap" style="display:none;margin-bottom:20px">
+    <div class="doc-preview-header">
+      <div class="doc-preview-title">📄 소유권이전등기 신청서 (미리보기)</div>
+      <button class="btn-print" onclick="printDoc()">🖨️ 인쇄 / PDF 저장</button>
+    </div>
+    <div class="print-area official-doc" id="printArea"></div>
+  </div>
+
+  <div class="card" id="docsNeededCard" style="display:none">
+    <div class="card-title">📎 등기 신청 시 첨부 서류 체크리스트</div>
+    <div class="section-divider"><span>매수인 준비 서류</span></div>
+    <div class="checklist">
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">취득세 납부 영수증 원본</div><div class="check-sub">시·군·구청 세무과 발급 또는 위택스 출력</div></div><span class="check-tag tag-required">필수</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">매매계약서 원본 (사본 + 원본 대조용)</div><div class="check-sub">등기소에서 원본 대조 확인 후 반환</div></div><span class="check-tag tag-required">필수</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">부동산거래계약 신고필증</div><div class="check-sub">rtms.molit.go.kr에서 출력</div></div><span class="check-tag tag-required">필수</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">매수인 신분증 원본</div><div class="check-sub">주민등록증 또는 운전면허증</div></div><span class="check-tag tag-required">필수</span></div>
+      <!-- ── 신규 추가: 감면 신청서 항목 ── -->
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">지방세 감면 신청서 (감면 해당자) <span class="law-update-badge">개정</span></div><div class="check-sub">생애최초·출산양육·서민주택 등 감면 해당 시 필수 · 지방세특례제한법 시행규칙 별지 제1호서식</div></div><span class="check-tag tag-new">해당 시</span></div>
+    </div>
+    <div class="section-divider"><span>매도인 준비 서류 (잔금 시 수령)</span></div>
+    <div class="checklist">
+      <!-- ── 수정: 인감증명서 항목에 대체 안내 추가 ── -->
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">인감증명서 또는 본인서명사실확인서 — 소유권이전등기 신청용 <span class="law-update-badge">개정</span></div><div class="check-sub">① 인감증명서: "소유권이전등기 신청용" 지정 발급, 3개월 이내<br>② 대체 가능(2024.11.29~): 신청서에 직접 서명 후 <strong>본인서명사실확인서</strong> 또는 <strong>전자본인서명확인서 발급증</strong> 제출 (부동산등기규칙 제60조의2)</div></div><span class="check-tag tag-required">필수</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">주민등록초본 (주소변동이력 포함)</div><div class="check-sub">발행 3개월 이내</div></div><span class="check-tag tag-required">필수</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">등기권리증 (등기필증) 원본</div><div class="check-sub">분실 시 : 공증인의 확인서면 또는 등기관 면전 확인 절차 필요</div></div><span class="check-tag tag-required">필수</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">위임장 (매도인 대리인 신청 시)</div><div class="check-sub">매도인 인감도장 날인 · 공증 또는 인감증명서 첨부</div></div><span class="check-tag tag-seller">해당 시</span></div>
+    </div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn btn-secondary" onclick="goStep(4)">← 이전</button>
+    <button class="btn btn-primary" onclick="goStep(6)">등기소 제출 안내 →</button>
+  </div>
+</div>
+
+<!-- STEP 6 -->
+<div class="panel" id="step6">
+  <div class="step-banner"><strong>🏛️ 등기소 방문 제출</strong> — 준비된 서류와 신청서를 가지고 관할 등기소를 방문합니다.</div>
+  <div class="card">
+    <div class="card-title">등기소 방문 절차</div>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-left"><div class="tl-dot active">①</div><div class="tl-line"></div></div><div class="tl-content"><div class="tl-title">관할 등기소 확인</div><div class="tl-desc">부동산 소재지 관할 지방법원 등기과 · iros.go.kr → 전국 등기소 안내에서 확인</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-dot">②</div><div class="tl-line"></div></div><div class="tl-content"><div class="tl-title">번호표 발급 후 접수 창구 대기</div><div class="tl-desc">등기 접수 창구 번호표 발급 · 운영시간 평일 09:00~18:00</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-dot">③</div><div class="tl-line"></div></div><div class="tl-content"><div class="tl-title">신청서 및 첨부서류 제출</div><div class="tl-desc">소유권이전등기 신청서 + 첨부서류 일체 제출 · 담당자가 검토 후 접수증 발급</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-dot">④</div><div class="tl-line"></div></div><div class="tl-content"><div class="tl-title">등록면허세 납부</div><div class="tl-desc">접수 후 법원 내 은행 또는 위택스(wetax.go.kr) 납부 · 유상이전 시 <strong id="regTaxDisplay">부동산가액 × 2%</strong><br><span style="font-size:12px;color:var(--muted)">+ 지방교육세: 등록면허세 × 20%</span></div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-dot">⑤</div></div><div class="tl-content"><div class="tl-title">등기권리증 수령 (통상 3~5 영업일 후)</div><div class="tl-desc">등기소 방문 수령 또는 우편 수령 · iros.go.kr에서 처리 완료 여부 확인 가능<br><span style="font-size:12px;color:var(--muted)">※ 등기완료통지: 등기소에서 신청인에게 완료 통지 (부동산등기규칙 제53조)</span></div></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">등기 완료 후 최종 체크리스트</div>
+    <div class="checklist">
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">등기권리증 수령 후 안전한 곳에 보관</div><div class="check-sub">분실 시 재발급 불가 — 매우 중요한 서류</div></div><span class="check-tag tag-buyer">매수인</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">인터넷등기소에서 새 명의인으로 변경 최종 확인</div><div class="check-sub">iros.go.kr → 등기열람 → 등기부등본 발급 후 소유자 변경 확인</div></div><span class="check-tag tag-buyer">매수인</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">전입신고 완료</div><div class="check-sub">이사 후 <span id="miDaysChecklist">14</span>일 이내 · gov.kr 또는 주민센터</div></div><span class="check-tag tag-buyer">매수인</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">자동차 주소지 변경 등록</div><div class="check-sub">전입신고와 함께 신청 가능</div></div><span class="check-tag tag-buyer">매수인</span></div>
+      <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">매도인 양도소득세 예정신고 완료</div><div class="check-sub">hometax.go.kr 또는 관할 세무서 · 양도일 속 달 말일 +2개월 이내</div></div><span class="check-tag tag-seller">매도인</span></div>
+    </div>
+  </div>
+  <div class="nav-buttons">
+    <button class="btn btn-secondary" onclick="goStep(5)">← 이전</button>
+    <button class="btn btn-primary" onclick="goStep(7)">완료 확인 →</button>
+  </div>
+</div>
+
+<!-- STEP 7 -->
+<div class="panel" id="step7">
+  <div class="done-screen">
+    <div class="done-icon">🎉</div>
+    <h2>소유권 이전 완결!</h2>
+    <p>모든 단계를 완료하셨습니다.<br>등기권리증 수령과 전입신고까지 마치셨다면<br>법적으로 완전한 소유권 이전이 끝난 것입니다.</p>
+  </div>
+  <div class="card" style="margin-top:24px">
+    <div class="card-title">📋 전체 처리 요약</div>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-left"><div class="tl-dot done">✓</div><div class="tl-line"></div></div><div class="tl-content"><div class="tl-title">계약 체결 · 계약금 지급</div><div class="tl-desc">매매계약서 · 인지세 납부 · 계약금 10%</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-dot done">✓</div><div class="tl-line"></div></div><div class="tl-content"><div class="tl-title">부동산거래 신고 (계약일 +<span id="finalTRDays">30</span>일)</div><div class="tl-desc">rtms.molit.go.kr 온라인 신고 · 신고필증 보관</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-dot done">✓</div><div class="tl-line"></div></div><div class="tl-content"><div class="tl-title">취득세 납부 (잔금일 +<span id="finalAcqDays">60</span>일)</div><div class="tl-desc" id="finalTaxDesc2">—</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-dot done">✓</div><div class="tl-line"></div></div><div class="tl-content"><div class="tl-title">소유권이전등기 신청 · 완료 · 등기권리증 수령</div><div class="tl-desc">관할 등기소 방문 제출 후 3~5영업일 처리</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-dot done">✓</div></div><div class="tl-content"><div class="tl-title">전입신고</div><div class="tl-desc">이사 후 <span id="finalMIDays">14</span>일 이내</div></div></div>
+    </div>
+  </div>
+  <div class="info-box" style="margin-top:8px"><strong>📌 매도인 마지막 할 일</strong><br>양도소득세 예정신고를 양도일 속 달의 말일로부터 <strong>2개월 이내</strong>에 홈택스 또는 관할 세무서에 신고·납부해야 합니다. (1세대 1주택 비과세 요건 충족 시 납부세액 0원이지만 신고는 필요합니다)</div>
+  <div class="nav-buttons" style="justify-content:center;margin-top:24px">
+    <button class="btn btn-secondary" onclick="goStep(0)">처음으로 돌아가기</button>
+  </div>
+</div>
+
+</main>
+<script>
+/* ────────────────────────────────────────────────
+   law_data.json 에서 법령 값을 로드합니다.
+   fetch 실패 시(로컬 file:// 환경 등) 내장 기본값으로 동작합니다.
+──────────────────────────────────────────────── */
+var LAW = buildDefaultLaw();
+
+fetch('./law_data.json')
+  .then(function(r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  })
+  .then(function(data) {
+    LAW = data;
+    applyLawToDOM();
+    console.log('[셀프가이드] law_data.json 로드 완료 v' + ((data._meta && data._meta.version) || '?'));
+  })
+  .catch(function(e) {
+    console.warn('[셀프가이드] law_data.json 로드 실패 — 내장 기본값으로 실행합니다.', e.message);
+    applyLawToDOM();
+  });
+
+function buildDefaultLaw() {
+  return {
+    acquisition_tax: {
+      brackets: [
+        { label: '6억 이하',        max: 600000000,  type: 'fixed',     rate: 0.01 },
+        { label: '6억 초과 ~ 9억',  min: 600000001,  max: 900000000, type: 'graduated',
+          formula_params: { multiplier: 2, divisor: 300000000, offset: 3, scale: 100 } },
+        { label: '9억 초과',        min: 900000001,  type: 'fixed',     rate: 0.03 }
+      ],
+      local_education_tax: { rate_multiplier_1: 0.5, rate_multiplier_2: 0.2 },
+      special_rural_tax:   { rate: 0.1 }
+    },
+    registration_tax: {
+      rate: 0.02,
+      local_education_tax: { rate: 0.2 }
+    },
+    stamp_tax: {
+      brackets: [
+        { label: '1억 이하 면제',    max: 100000000,  amount: 0 },
+        { label: '1억 초과 ~ 10억', min: 100000001,  max: 1000000000, amount: 150000 },
+        { label: '10억 초과',        min: 1000000001, amount: 350000 }
+      ]
+    },
+    exemptions: {
+      first_home: {
+        name: '생애최초 주택 구입 감면',
+        law_ref: '지방세특례제한법 제36조의3',
+        max_relief: 2000000,
+        price_ceiling: 1200000000,
+        expires: '2028-12-31',
+        description: '산출세액 200만원 이하 → 면제 / 초과 → 200만원 공제 (~2028.12.31)'
+      },
+      childbirth: {
+        name: '출산·양육 주택 취득 감면',
+        law_ref: '지방세특례제한법 제36조의5',
+        max_relief: 5000000,
+        price_ceiling: 1200000000,
+        expires: '2028-12-31',
+        description: '자녀 출산일로부터 5년 이내 취득, 1가구 1주택 요건 · 산출세액 500만원 이하 → 면제 / 초과 → 500만원 공제 (~2028.12.31)'
+      },
+      low_income_housing: {
+        name: '서민주택 취득세 면제',
+        law_ref: '지방세특례제한법 제33조②',
+        expires: '2027-12-31'
+      }
+    },
+    capital_gains_tax: {
+      one_household_exempt_ceiling: 1200000000
+    },
+    deadlines: {
+      transaction_report_days: 30,
+      acquisition_tax_days: 60,
+      move_in_registration_days: 14
+    }
+  };
+}
+
+/* DOM의 법령 기반 텍스트를 LAW 데이터로 채웁니다 */
+function applyLawToDOM() {
+  var dl = LAW.deadlines;
+  var ex = LAW.exemptions;
+  var cgt = LAW.capital_gains_tax;
+
+  setText('tlAcqDays',       dl.acquisition_tax_days);
+  setText('tlDotTR',         dl.transaction_report_days);
+  setText('tlTRDays',        dl.transaction_report_days);
+  setText('tlTRDeadline',    dl.transaction_report_days);
+  setText('tlDotAcq',        dl.acquisition_tax_days);
+  setText('tlAcqTaxDays',    dl.acquisition_tax_days);
+  setText('tlAcqDeadline',   dl.acquisition_tax_days);
+  setText('tlDotMI',         dl.move_in_registration_days);
+  setText('tlMIDays',        dl.move_in_registration_days);
+  setText('tlMIDeadline',    dl.move_in_registration_days);
+  setText('miDaysChecklist', dl.move_in_registration_days);
+  setText('finalTRDays',     dl.transaction_report_days);
+  setText('finalAcqDays',    dl.acquisition_tax_days);
+  setText('finalMIDays',     dl.move_in_registration_days);
+
+  if (cgt) {
+    var ceilBillion = Math.round(cgt.one_household_exempt_ceiling / 100000000);
+    setText('cgtExemptCeiling', ceilBillion + '억');
+  }
+
+  if (ex && ex.low_income_housing && ex.low_income_housing.expires) {
+    setText('lowIncomeHousingExpiry', ex.low_income_housing.expires.replace(/-/g, '.'));
+  }
+}
+
+function setText(id, val) {
+  var el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+/* ────────────────────────────────────────────────
+   상태
+──────────────────────────────────────────────── */
+var S = {
+  price:0, buyerName:'', sellerName:'', buyerRRN:'', sellerRRN:'',
+  aptAddress:'', aptArea:'', contractDate:'', balanceDate:'',
+  registryOffice:'', buyerAddress:'', aptUID:'', aptStructure:'',
+  taxPaidDate:'', firstHome:false, birth:false
+};
+
+/* ────────────────────────────────────────────────
+   가격 입력
+──────────────────────────────────────────────── */
+function onPriceInput(el) {
+  var raw = el.value.replace(/[^0-9]/g, '');
+  S.price = parseInt(raw) || 0;
+  el.value = raw ? parseInt(raw).toLocaleString() : '';
+  var e = Math.floor(S.price / 100000000), m = Math.floor((S.price % 100000000) / 10000), t = '';
+  if (e > 0) t += e + '억 ';
+  if (m > 0) t += m + '만 ';
+  if (t) t += '원';
+  document.getElementById('pricePreview').textContent = t;
+}
+
+/* ────────────────────────────────────────────────
+   세금 계산 (law_data.json 기반)
+──────────────────────────────────────────────── */
+function calcAcqRate(p) {
+  var brackets = LAW.acquisition_tax.brackets;
+  for (var i = 0; i < brackets.length; i++) {
+    var b = brackets[i];
+    var inMin = (b.min === undefined || p >= b.min);
+    var inMax = (b.max === undefined || p <= b.max);
+    if (inMin && inMax) {
+      if (b.type === 'fixed') return b.rate;
+      if (b.type === 'graduated') {
+        var fp = b.formula_params;
+        return (p * fp.multiplier / fp.divisor - fp.offset) / fp.scale;
+      }
+    }
+  }
+  return 0;
+}
+
+function calcTax(p) {
+  var rate  = calcAcqRate(p);
+  var aq    = LAW.acquisition_tax;
+  var acq   = Math.round(p * rate);
+  var edu   = Math.round(p * rate * aq.local_education_tax.rate_multiplier_1 * aq.local_education_tax.rate_multiplier_2);
+  var rural = Math.round(acq * aq.special_rural_tax.rate);
+  var reg   = Math.round(p * LAW.registration_tax.rate);
+  return { acq: acq, edu: edu, rural: rural, reg: reg, rate: rate };
+}
+
+function stampTax(p) {
+  var brackets = LAW.stamp_tax.brackets;
+  for (var i = 0; i < brackets.length; i++) {
+    var b = brackets[i];
+    var inMin = (b.min === undefined || p >= b.min);
+    var inMax = (b.max === undefined || p <= b.max);
+    if (inMin && inMax) return b.amount;
+  }
+  return 0;
+}
+
+function calcDiscount(p, firstHome, birth) {
+  var t = calcTax(p);
+  var discounts = [];
+  var ex = LAW.exemptions;
+
+  if (firstHome && ex.first_home && p <= ex.first_home.price_ceiling) {
+    var relief = Math.min(t.acq, ex.first_home.max_relief);
+    discounts.push({
+      title: ex.first_home.name + ' (' + ex.first_home.law_ref + ')',
+      desc:  ex.first_home.description,
+      amount: relief
+    });
+  }
+  if (birth && ex.childbirth && p <= ex.childbirth.price_ceiling) {
+    var relief2 = Math.min(t.acq, ex.childbirth.max_relief);
+    discounts.push({
+      title: ex.childbirth.name + ' (' + ex.childbirth.law_ref + ')',
+      desc:  ex.childbirth.description,
+      amount: relief2
+    });
+  }
+  return discounts;
+}
+
+/* ────────────────────────────────────────────────
+   유틸
+──────────────────────────────────────────────── */
+function fmt(n)  { return n.toLocaleString() + '원'; }
+function fmtP(r) { return (r * 100).toFixed(2).replace(/\.?0+$/, '') + '%'; }
+
+function stampLabel(p) {
+  var brackets = LAW.stamp_tax.brackets;
+  for (var i = 0; i < brackets.length; i++) {
+    var b = brackets[i];
+    var inMin = (b.min === undefined || p >= b.min);
+    var inMax = (b.max === undefined || p <= b.max);
+    if (inMin && inMax) return b.label;
+  }
+  return '';
+}
+
+/* ────────────────────────────────────────────────
+   감면 박스 렌더
+──────────────────────────────────────────────── */
+function renderDiscountBox(p, firstHome, birth) {
+  var box   = document.getElementById('discountBox');
+  var rows  = document.getElementById('discountRows');
+  var items = calcDiscount(p, firstHome, birth);
+  if (items.length === 0) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  rows.innerHTML = items.map(function(d) {
+    return '<div class="discount-item"><div class="di-title">✅ ' + d.title + '</div>' +
+           '<div class="di-desc">' + d.desc + '<br><strong style="color:#2e7d32">최대 감면액: ' + fmt(d.amount) + '</strong></div></div>';
+  }).join('');
+}
+
+/* ────────────────────────────────────────────────
+   세금 렌더
+──────────────────────────────────────────────── */
+function renderTax() {
+  var p = S.price;
+  if (!p) return;
+
+  var t     = calcTax(p);
+  var stamp = stampTax(p);
+  var total = t.acq + t.edu + t.rural + stamp;
+  var regEdu = Math.round(t.reg * LAW.registration_tax.local_education_tax.rate);
+
+  document.getElementById('sumPrice').textContent    = fmt(p);
+  document.getElementById('sumBuyerTax').textContent = fmt(total);
+  document.getElementById('sumRegTax').textContent   = fmt(t.reg) + ' (등기 시 별도)';
+
+  var el = document.getElementById('regTaxDisplay');
+  if (el) el.textContent = '부동산가액 × ' + fmtP(LAW.registration_tax.rate) + ' = ' + fmt(t.reg);
+
+  document.getElementById('buyerTaxBody').innerHTML =
+    '<tr><td><div class="tax-name">취득세</div><div class="tax-basis">매매가액 × ' + fmtP(t.rate) + '</div></td>' +
+      '<td><div class="tax-basis">' + fmt(p) + ' × ' + fmtP(t.rate) + '</div></td>' +
+      '<td class="tax-amount">' + fmt(t.acq) + '</td></tr>' +
+    '<tr><td><div class="tax-name">지방교육세</div>' +
+      '<div class="tax-basis">취득세율 × ' + (LAW.acquisition_tax.local_education_tax.rate_multiplier_1 * 100) + '% × ' +
+        (LAW.acquisition_tax.local_education_tax.rate_multiplier_2 * 100) + '%</div></td>' +
+      '<td><div class="tax-basis">취득세 기준 계산</div></td>' +
+      '<td class="tax-amount">' + fmt(t.edu) + '</td></tr>' +
+    '<tr><td><div class="tax-name">농어촌특별세</div>' +
+      '<div class="tax-basis">취득세액 × ' + (LAW.acquisition_tax.special_rural_tax.rate * 100) + '%</div></td>' +
+      '<td><div class="tax-basis">취득세 ' + fmt(t.acq) + ' × ' + (LAW.acquisition_tax.special_rural_tax.rate * 100) + '%</div></td>' +
+      '<td class="tax-amount">' + fmt(t.rural) + '</td></tr>' +
+    '<tr><td><div class="tax-name">인지세</div><div class="tax-basis">계약서 작성 시</div></td>' +
+      '<td><div class="tax-basis">' + stampLabel(p) + '</div></td>' +
+      '<td class="tax-amount ' + (stamp === 0 ? 'tax-zero' : '') + '">' + (stamp === 0 ? '면제' : fmt(stamp)) + '</td></tr>' +
+    '<tr class="tax-total-row"><td colspan="2"><strong>매수인 납부 총액 (취득세+지방교육세+농어촌특별세+인지세)</strong><br>' +
+      '<span style="font-size:12px;color:var(--muted);font-weight:400">※ 등록면허세 ' + fmt(t.reg) +
+        ' + 지방교육세 ' + fmt(regEdu) + '는 등기소 접수 후 별도 납부</span></td>' +
+      '<td class="tax-amount highlight">' + fmt(total) + '</td></tr>';
+
+  renderDiscountBox(p, S.firstHome, S.birth);
+
+  var fd = document.getElementById('finalTaxDesc2');
+  if (fd) fd.textContent = '취득세 ' + fmt(t.acq) + ' + 지방교육세 ' + fmt(t.edu) + ' + 농어촌특별세 ' + fmt(t.rural) + ' = ' + fmt(t.acq + t.edu + t.rural);
+
+  var sh = document.getElementById('stampHint');
+  if (sh) sh.textContent = stamp === 0
+    ? '→ 이 매매가액은 인지세 면제입니다'
+    : '→ 인지세: ' + fmt(stamp) + ' (전자수입인지 구매)';
+}
+
+/* ────────────────────────────────────────────────
+   입력 수집
+──────────────────────────────────────────────── */
+function collectInputs() {
+  S.buyerName  = document.getElementById('buyerName').value.trim();
+  S.sellerName = document.getElementById('sellerName').value.trim();
+  S.buyerRRN   = document.getElementById('buyerRRN').value.trim();
+  S.sellerRRN  = document.getElementById('sellerRRN').value.trim();
+  S.aptAddress = document.getElementById('aptAddress').value.trim();
+  S.aptArea    = document.getElementById('aptArea').value.trim();
+  S.contractDate = document.getElementById('contractDate').value;
+  S.firstHome  = document.getElementById('chkFirstHome').checked;
+  S.birth      = document.getElementById('chkBirth').checked;
+  try {
+    S.balanceDate    = document.getElementById('balanceDate').value;
+    S.registryOffice = document.getElementById('registryOffice').value.trim();
+    S.buyerAddress   = document.getElementById('buyerAddress').value.trim();
+    S.aptUID         = document.getElementById('aptUID').value.trim();
+    S.aptStructure   = document.getElementById('aptStructure').value.trim();
+    S.taxPaidDate    = document.getElementById('taxPaidDate').value;
+  } catch(e) {}
+}
+
+/* ────────────────────────────────────────────────
+   네비게이션
+──────────────────────────────────────────────── */
+function startGuide() {
+  collectInputs();
+  if (!S.price)                      { alert('매매가액을 입력해주세요.'); return; }
+  if (!S.buyerName || !S.sellerName) { alert('매수인과 매도인 성명을 입력해주세요.'); return; }
+  renderTax();
+  goStep(1);
+}
+
+function goStep(n) {
+  collectInputs();
+  if (n === 1 && S.price) renderTax();
+  document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('active'); });
+  document.getElementById('step' + n).classList.add('active');
+  document.querySelectorAll('.prog-step').forEach(function(s, i) {
+    s.classList.remove('active', 'done');
+    if (i < n) s.classList.add('done');
+    if (i === n) s.classList.add('active');
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  var ps = document.getElementById('ps' + n);
+  if (ps) ps.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+}
+
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+  el.querySelector('.check-box').textContent = el.classList.contains('checked') ? '✓' : '';
+}
+
+/* ────────────────────────────────────────────────
+   등기 신청서 생성
+──────────────────────────────────────────────── */
+function generateDoc() {
+  collectInputs();
+  var p = S.price;
+  if (!p || !S.buyerName || !S.sellerName) {
+    alert('매매가액, 매수인 성명, 매도인 성명을 입력해주세요. (1단계로 돌아가 입력)');
+    return;
+  }
+  var t      = calcTax(p);
+  var regTax = t.reg;
+  var regEdu = Math.round(regTax * LAW.registration_tax.local_education_tax.rate);
+  var regRate = Math.round(LAW.registration_tax.rate * 100);
+
+  var d = S.balanceDate || new Date().toISOString().slice(0, 10);
+  var parts = d.split('-');
+  var y = parts[0], m = parts[1], dd = parts[2];
+
+  var area   = S.aptArea ? S.aptArea + '㎡' : '              ㎡';
+  var struct = S.aptStructure || '철근콘크리트조 평슬래브지붕';
+
+  document.getElementById('printArea').innerHTML =
+    '<div class="doc-title">소 유 권 이 전 등 기 신 청 서</div>' +
+    '<div class="doc-subtitle">부동산등기법 제24조 제1항, 부동산등기규칙 제43조 · 제46조 · 제56조</div>' +
+    '<table class="doc-table"><tr><th>접&nbsp;&nbsp;&nbsp;수</th><td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;년&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;월&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;일</td><th>처리기간</th><td>즉시 처리 (통상 3~5 영업일)</td></tr></table>' +
+    '<div class="doc-section-title">■ 부동산의 표시</div>' +
+    '<table class="doc-table"><tr><th>소재지번 및 건물번호</th><td colspan="3">' + (S.aptAddress || '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;') + '</td></tr>' +
+    '<tr><th>건물 내역</th><td>' + struct + '</td><th>전용면적</th><td>' + area + '</td></tr>' +
+    '<tr><th>고유번호</th><td colspan="3">' + (S.aptUID || '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;') + '</td></tr></table>' +
+    '<div class="doc-section-title">■ 등기의 목적</div>' +
+    '<table class="doc-table"><tr><td>소유권이전</td></tr></table>' +
+    '<div class="doc-section-title">■ 등기원인</div>' +
+    '<table class="doc-table"><tr><th>연월일</th><td>' + y + '년 ' + m + '월 ' + dd + '일</td><th>원&nbsp;&nbsp;인</th><td>매&nbsp;&nbsp;매</td></tr></table>' +
+    '<div class="doc-section-title">■ 이전할 지분</div>' +
+    '<table class="doc-table"><tr><td>전부(全部) 이전</td></tr></table>' +
+    '<div class="doc-section-title">■ 등기의무자 (매도인)</div>' +
+    '<table class="doc-table"><tr><th>성&nbsp;&nbsp;&nbsp;명</th><td>' + (S.sellerName || '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;') + '</td><th>주민등록번호</th><td>' + (S.sellerRRN || '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;') + '</td></tr></table>' +
+    '<div class="doc-section-title">■ 등기권리자 (매수인)</div>' +
+    '<table class="doc-table"><tr><th>성&nbsp;&nbsp;&nbsp;명</th><td>' + (S.buyerName || '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;') + '</td><th>주민등록번호</th><td>' + (S.buyerRRN || '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;') + '</td></tr>' +
+    '<tr><th>주&nbsp;&nbsp;&nbsp;소</th><td colspan="3">' + (S.buyerAddress || '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;') + '</td></tr></table>' +
+    '<div class="doc-section-title">■ 과세표준 및 등록면허세 · 지방교육세</div>' +
+    '<table class="doc-table"><tr><th>거래가액 (과세표준)</th><td>금 ' + p.toLocaleString() + '원 (일금 ' + (p / 100000000).toFixed(2) + '억원)</td></tr>' +
+    '<tr><th>등록면허세</th><td>금 ' + regTax.toLocaleString() + '원 (거래가액 × ' + regRate + '/100)</td></tr>' +
+    '<tr><th>지방교육세</th><td>금 ' + regEdu.toLocaleString() + '원 (등록면허세 × ' + Math.round(LAW.registration_tax.local_education_tax.rate * 100) + '/100)</td></tr></table>' +
+    '<div class="doc-section-title">■ 첨부서면</div>' +
+    '<table class="doc-table"><tr><td>' +
+    '1. 매매계약서 사본 1통&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2. 취득세(지방세) 납부영수증 1통<br>' +
+    '3. 등기의무자(매도인) 인감증명서 또는 본인서명사실확인서 1통&nbsp;&nbsp;&nbsp;&nbsp;4. 등기의무자(매도인) 주민등록초본 1통<br>' +
+    '5. 등기의무자 등기필증(등기권리증) 1통&nbsp;&nbsp;6. 부동산거래계약신고필증 1통<br>' +
+    '7. 등기권리자(매수인) 주민등록증 사본 1통' + (S.firstHome || S.birth ? '<br>8. 지방세 감면 신청서 1통 (취득세 감면 해당)' : '') +
+    '</td></tr></table>' +
+    '<div style="text-align:center;margin:18px 0 8px;font-size:13px">위와 같이 신청합니다.</div>' +
+    '<div class="doc-sign-row">' +
+    '<div class="doc-sign-box">' +
+    '<div>신청일 : ' + y + '년 ' + m + '월 ' + dd + '일</div>' +
+    '<div>등기의무자(매도인) : <span class="sign-line"></span> (인감 또는 서명)</div>' +
+    '<div>등기권리자(매수인) : <span class="sign-line"></span> (서명)</div>' +
+    '</div></div>' +
+    '<div style="text-align:center;margin-top:20px;font-size:12px;color:#555;border-top:1px solid #ccc;padding-top:12px">' + (S.registryOffice || '○○지방법원 ○○등기소') + ' 귀중</div>';
+
+  document.getElementById('docPreviewWrap').style.display = 'block';
+  document.getElementById('docsNeededCard').style.display = 'block';
+  document.getElementById('docPreviewWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function printDoc() { window.print(); }
+
+/* 초기화 */
+document.getElementById('contractDate').valueAsDate = new Date();
+</script>
+</body>
+</html>

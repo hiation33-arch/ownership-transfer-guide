@@ -1,0 +1,111 @@
+{
+  "_meta": {
+    "version": "1.0",
+    "last_updated": "2026-04-05",
+    "updated_by": "manual",
+    "note": "이 파일의 값을 수정하면 앱에 즉시 반영됩니다. admin 페이지에서 법령 PDF 업로드 후 Claude API로 자동 업데이트 예정."
+  },
+  "acquisition_tax": {
+    "brackets": [
+      {
+        "label": "6억 이하",
+        "max": 600000000,
+        "type": "fixed",
+        "rate": 0.01
+      },
+      {
+        "label": "6억 초과 ~ 9억",
+        "min": 600000001,
+        "max": 900000000,
+        "type": "graduated",
+        "formula_params": {
+          "multiplier": 2,
+          "divisor": 300000000,
+          "offset": 3,
+          "scale": 100
+        }
+      },
+      {
+        "label": "9억 초과",
+        "min": 900000001,
+        "type": "fixed",
+        "rate": 0.03
+      }
+    ],
+    "local_education_tax": {
+      "description": "취득세율 × 50% × 20%",
+      "rate_multiplier_1": 0.5,
+      "rate_multiplier_2": 0.2
+    },
+    "special_rural_tax": {
+      "description": "취득세액 × 10%",
+      "rate": 0.1
+    }
+  },
+  "registration_tax": {
+    "description": "거래가액 × 2%",
+    "rate": 0.02,
+    "local_education_tax": {
+      "description": "등록면허세 × 20%",
+      "rate": 0.2
+    }
+  },
+  "stamp_tax": {
+    "brackets": [
+      {
+        "label": "1억 이하 면제",
+        "max": 100000000,
+        "amount": 0
+      },
+      {
+        "label": "1억 초과 ~ 10억",
+        "min": 100000001,
+        "max": 1000000000,
+        "amount": 150000
+      },
+      {
+        "label": "10억 초과",
+        "min": 1000000001,
+        "amount": 350000
+      }
+    ]
+  },
+  "exemptions": {
+    "first_home": {
+      "name": "생애최초 주택 구입 감면",
+      "law_ref": "지방세특례제한법 제36조의3",
+      "max_relief": 2000000,
+      "price_ceiling": 1200000000,
+      "expires": "2028-12-31",
+      "description": "산출세액 200만원 이하 → 면제 / 초과 → 200만원 공제 (~2028.12.31)"
+    },
+    "childbirth": {
+      "name": "출산·양육 주택 취득 감면",
+      "law_ref": "지방세특례제한법 제36조의5",
+      "max_relief": 5000000,
+      "price_ceiling": 1200000000,
+      "expires": "2028-12-31",
+      "description": "자녀 출산일로부터 5년 이내 취득, 1가구 1주택 요건 · 산출세액 500만원 이하 → 면제 / 초과 → 500만원 공제 (~2028.12.31)"
+    },
+    "low_income_housing": {
+      "name": "서민주택 취득세 면제",
+      "law_ref": "지방세특례제한법 제33조②",
+      "expires": "2027-12-31",
+      "description": "상시거주 목적으로 서민주택(시행령으로 정하는 규모 이하)을 취득하여 1가구 1주택이 되는 경우 취득세 면제"
+    }
+  },
+  "capital_gains_tax": {
+    "one_household_exempt_ceiling": 1200000000,
+    "description": "1세대 1주택 비과세: 보유 2년+, 거주 2년+(조정대상지역), 양도가액 12억 이하"
+  },
+  "deadlines": {
+    "transaction_report_days": 30,
+    "acquisition_tax_days": 60,
+    "move_in_registration_days": 14,
+    "labels": {
+      "transaction_report": "계약 체결일로부터 30일 이내",
+      "acquisition_tax": "잔금일로부터 60일 이내",
+      "move_in_registration": "이사 후 14일 이내"
+    }
+  }
+}
